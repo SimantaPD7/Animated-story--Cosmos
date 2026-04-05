@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMOS — An Animated Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Lato',sans-serif;background:#000;color:#f0e8d8;overflow-x:hidden;}
+
+/* PROGRESS BAR */
+#progressBar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#c8905a,#e8c87a,#c8905a);z-index:999;transition:width 0.1s linear;width:0%;}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:500;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;transition:background 0.6s;}
+nav.solid{background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);}
+.nav-logo{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:#e8c87a;}
+.nav-chapters{display:flex;gap:28px;}
+.nav-ch{font-size:0.68rem;font-weight:300;letter-spacing:0.18em;text-transform:uppercase;color:rgba(240,232,216,0.5);cursor:pointer;transition:color 0.3s;text-decoration:none;}
+.nav-ch:hover{color:#e8c87a;}
+
+/* CURSOR */
+.cursor{position:fixed;width:8px;height:8px;background:#e8c87a;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:exclusion;}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(232,200,122,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s;}
+
+/* ═══════════════════════════════
+   SCENE 1 — OPENING
+═══════════════════════════════ */
+.scene{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+
+#scene1{background:#000;}
+#starCanvas{position:absolute;inset:0;z-index:0;}
+.s1-content{position:relative;z-index:2;text-align:center;padding:0 24px;}
+.s1-eyebrow{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.5em;text-transform:uppercase;color:#c8905a;margin-bottom:32px;opacity:0;animation:fadeUp 1s 0.5s forwards;}
+.s1-title{font-family:'Playfair Display',serif;font-size:clamp(4rem,10vw,9rem);font-weight:400;line-height:0.95;letter-spacing:-0.02em;margin-bottom:24px;opacity:0;animation:fadeUp 1.2s 0.8s forwards;}
+.s1-title em{font-style:italic;color:#e8c87a;}
+.s1-sub{font-size:0.9rem;font-weight:300;letter-spacing:0.16em;text-transform:uppercase;color:rgba(240,232,216,0.5);margin-bottom:52px;opacity:0;animation:fadeUp 1s 1.2s forwards;}
+.s1-scroll{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeUp 1s 2s forwards;}
+.s1-scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,#c8905a,transparent);animation:scrollPulse 2s ease-in-out infinite;}
+@keyframes scrollPulse{0%,100%{opacity:1;transform:scaleY(1)}50%{opacity:0.4;transform:scaleY(0.6)}}
+.s1-scroll-txt{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(240,232,216,0.35);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════
+   SCENE 2 — THE BEGINNING
+═══════════════════════════════ */
+#scene2{background:linear-gradient(180deg,#000 0%,#0a050f 50%,#100820 100%);padding:80px 0;}
+.s2-inner{max-width:860px;margin:0 auto;padding:0 48px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.s2-text{}
+.chapter-tag{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:#c8905a;margin-bottom:20px;display:flex;align-items:center;gap:12px;}
+.chapter-tag::before{content:'';width:24px;height:1px;background:#c8905a;}
+.s2-heading{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4vw,3.4rem);font-weight:400;line-height:1.15;margin-bottom:24px;}
+.s2-heading em{font-style:italic;color:#e8c87a;}
+.s2-body{font-size:1rem;font-weight:300;line-height:1.9;color:rgba(240,232,216,0.65);margin-bottom:24px;}
+.s2-quote{border-left:2px solid #c8905a;padding:12px 20px;font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;color:#e8c87a;margin:24px 0;}
+.s2-visual{position:relative;display:flex;align-items:center;justify-content:center;}
+
+/* PLANET */
+.planet{width:240px;height:240px;border-radius:50%;background:radial-gradient(ellipse at 35% 35%,#4a2580 0%,#2a1060 40%,#0a0420 100%);position:relative;box-shadow:0 0 80px rgba(100,60,200,0.3),inset 0 0 40px rgba(0,0,0,0.5);animation:planetSpin 20s linear infinite;}
+@keyframes planetSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.planet-ring{position:absolute;width:330px;height:80px;border-radius:50%;border:2px solid rgba(200,144,90,0.25);top:50%;left:50%;transform:translate(-50%,-50%) rotateX(75deg);box-shadow:0 0 20px rgba(200,144,90,0.1);}
+.planet-ring2{position:absolute;width:300px;height:70px;border-radius:50%;border:1px solid rgba(200,144,90,0.12);top:50%;left:50%;transform:translate(-50%,-50%) rotateX(75deg);}
+.planet-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(80,40,180,0.15) 0%,transparent 70%);pointer-events:none;}
+.moon{width:40px;height:40px;border-radius:50%;background:radial-gradient(ellipse at 35% 35%,#888 0%,#444 60%,#222 100%);position:absolute;top:10px;right:-10px;box-shadow:0 0 20px rgba(200,200,200,0.1);}
+
+/* ═══════════════════════════════
+   SCENE 3 — THE JOURNEY
+═══════════════════════════════ */
+#scene3{background:linear-gradient(180deg,#100820 0%,#080418 50%,#020108 100%);overflow:hidden;}
+.s3-inner{max-width:900px;margin:0 auto;padding:120px 48px;position:relative;}
+.s3-timeline{position:relative;padding-left:48px;}
+.tl-line{position:absolute;left:8px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,#c8905a 15%,#c8905a 85%,transparent);}
+.tl-node{position:relative;margin-bottom:80px;}
+.tl-dot{position:absolute;left:-44px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid #c8905a;background:#000;box-shadow:0 0 12px rgba(200,144,90,0.4);}
+.tl-dot.active{background:#c8905a;box-shadow:0 0 20px rgba(200,144,90,0.6);}
+.tl-chapter{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:0.35em;text-transform:uppercase;color:#c8905a;margin-bottom:12px;}
+.tl-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:400;margin-bottom:14px;line-height:1.2;}
+.tl-title em{font-style:italic;color:#e8c87a;}
+.tl-body{font-size:0.95rem;font-weight:300;line-height:1.85;color:rgba(240,232,216,0.6);max-width:540px;}
+.tl-img{margin-top:24px;width:100%;max-width:420px;height:180px;background:linear-gradient(135deg,rgba(200,144,90,0.08),rgba(80,40,180,0.1));border:1px solid rgba(200,144,90,0.12);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.tl-img-label{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(200,144,90,0.4);}
+
+/* nebula CSS art */
+.nebula{position:absolute;pointer-events:none;}
+.nebula1{width:300px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(80,40,180,0.2) 0%,transparent 70%);top:-50px;right:-80px;}
+.nebula2{width:200px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(200,80,120,0.15) 0%,transparent 70%);bottom:100px;left:-60px;}
+
+/* ═══════════════════════════════
+   SCENE 4 — THE COSMOS
+═══════════════════════════════ */
+#scene4{background:linear-gradient(180deg,#020108 0%,#000 100%);text-align:center;}
+.s4-inner{max-width:760px;margin:0 auto;padding:120px 48px;}
+.s4-title{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:400;line-height:1.1;margin-bottom:28px;}
+.s4-title em{font-style:italic;color:#e8c87a;}
+.s4-body{font-size:1.05rem;font-weight:300;line-height:1.9;color:rgba(240,232,216,0.6);margin-bottom:48px;}
+
+/* SOLAR SYSTEM */
+.solar-system{position:relative;width:320px;height:320px;margin:0 auto 52px;}
+.sun{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(ellipse at 35% 35%,#ffe566,#ffaa00,#ff6600);box-shadow:0 0 40px rgba(255,180,0,0.5),0 0 80px rgba(255,140,0,0.3);}
+.orbit{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid rgba(255,255,255,0.06);transform:translate(-50%,-50%);}
+.orb1{width:100px;height:100px;animation:orbitSpin 6s linear infinite;}
+.orb2{width:160px;height:160px;animation:orbitSpin 10s linear infinite reverse;}
+.orb3{width:230px;height:230px;animation:orbitSpin 16s linear infinite;}
+.orb4{width:300px;height:300px;animation:orbitSpin 24s linear infinite reverse;}
+@keyframes orbitSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbital-body{position:absolute;border-radius:50%;top:0;left:50%;transform:translateX(-50%);}
+.ob1{width:8px;height:8px;background:#4d9fff;margin-top:-4px;box-shadow:0 0 8px #4d9fff;}
+.ob2{width:12px;height:12px;background:#22d3a0;margin-top:-6px;box-shadow:0 0 10px #22d3a0;}
+.ob3{width:14px;height:14px;background:#c8905a;margin-top:-7px;box-shadow:0 0 12px rgba(200,144,90,0.8);}
+.ob4{width:10px;height:10px;background:#a855f7;margin-top:-5px;box-shadow:0 0 10px #a855f7;}
+
+.s4-cta{display:inline-flex;align-items:center;gap:10px;padding:14px 36px;border:1px solid rgba(200,144,90,0.35);color:#c8905a;font-family:'Cinzel',serif;font-size:0.72rem;font-weight:400;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.3s;}
+.s4-cta:hover{background:rgba(200,144,90,0.08);border-color:#c8905a;color:#e8c87a;}
+
+/* ═══════════════════════════════
+   SCENE 5 — FINALE
+═══════════════════════════════ */
+#scene5{background:linear-gradient(180deg,#000 0%,#070310 100%);min-height:70vh;}
+.s5-inner{max-width:760px;margin:0 auto;padding:120px 48px;text-align:center;}
+.s5-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,4rem);font-weight:400;font-style:italic;color:#e8c87a;margin-bottom:20px;}
+.s5-body{font-size:1rem;font-weight:300;line-height:1.9;color:rgba(240,232,216,0.55);margin-bottom:52px;}
+.s5-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,#c8905a,transparent);margin:0 auto 48px;}
+.s5-credit{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.35em;text-transform:uppercase;color:rgba(200,144,90,0.4);}
+.s5-name{font-family:'Playfair Display',serif;font-style:italic;font-size:1.3rem;color:#c8905a;margin-top:8px;}
+
+/* REVEAL ON SCROLL */
+.reveal-scroll{opacity:0;transform:translateY(40px);transition:opacity 0.9s ease,transform 0.9s ease;}
+.reveal-scroll.in{opacity:1;transform:translateY(0);}
+.reveal-scroll.delay-1{transition-delay:0.15s;}
+.reveal-scroll.delay-2{transition-delay:0.3s;}
+.reveal-scroll.delay-3{transition-delay:0.45s;}
+
+/* PARTICLES (floating dust) */
+.dust-particle{position:fixed;width:2px;height:2px;border-radius:50%;background:#e8c87a;pointer-events:none;opacity:0;animation:dustFloat linear infinite;}
+@keyframes dustFloat{0%{transform:translateY(100vh) translateX(0);opacity:0}10%{opacity:0.4}90%{opacity:0.1}100%{transform:translateY(-10vh) translateX(var(--dx));opacity:0}}
+
+footer{background:#000;border-top:1px solid rgba(200,144,90,0.08);padding:24px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ft-copy{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:rgba(200,144,90,0.3);}
+.ft-ig{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.15em;color:rgba(200,144,90,0.4);text-decoration:none;transition:color 0.3s;}
+.ft-ig:hover{color:#c8905a;}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <div class="nav-logo">Cosmos</div>
+  <div class="nav-chapters">
+    <a class="nav-ch" href="#scene1">Prologue</a>
+    <a class="nav-ch" href="#scene2">Origin</a>
+    <a class="nav-ch" href="#scene3">Journey</a>
+    <a class="nav-ch" href="#scene4">Cosmos</a>
+    <a class="nav-ch" href="#scene5">Epilogue</a>
+  </div>
+</nav>
+
+<!-- SCENE 1 — OPENING -->
+<section class="scene" id="scene1">
+  <canvas id="starCanvas"></canvas>
+  <div class="s1-content">
+    <div class="s1-eyebrow">An animated story</div>
+    <h1 class="s1-title">We Are<br><em>Stardust</em></h1>
+    <p class="s1-sub">A journey through the universe within</p>
+    <div class="s1-scroll">
+      <div class="s1-scroll-line"></div>
+      <span class="s1-scroll-txt">Begin</span>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 2 — THE BEGINNING -->
+<section class="scene" id="scene2">
+  <div class="s2-inner">
+    <div class="s2-text">
+      <div class="chapter-tag reveal-scroll">Chapter I</div>
+      <h2 class="s2-heading reveal-scroll delay-1">In the<br><em>beginning</em><br>there was light</h2>
+      <p class="s2-body reveal-scroll delay-2">Fourteen billion years ago, a singularity containing all the matter and energy of the universe existed. Then, in a fraction of a second, everything began. The cosmos was born — violent, brilliant, and impossibly beautiful.</p>
+      <blockquote class="s2-quote reveal-scroll delay-3">"The cosmos is within us. We are made of star-stuff."<br><small style="font-family:Lato;font-size:0.72rem;font-style:normal;opacity:0.6;margin-top:6px;display:block;">— Carl Sagan</small></blockquote>
+    </div>
+    <div class="s2-visual reveal-scroll delay-2">
+      <div class="planet">
+        <div class="planet-glow"></div>
+        <div class="moon"></div>
+      </div>
+      <div class="planet-ring"></div>
+      <div class="planet-ring2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 3 — THE JOURNEY -->
+<section class="scene" id="scene3" style="align-items:flex-start;">
+  <div class="nebula nebula1"></div>
+  <div class="nebula nebula2"></div>
+  <div class="s3-inner">
+    <div class="chapter-tag reveal-scroll">Chapter II</div>
+    <h2 class="s2-heading reveal-scroll delay-1" style="margin-bottom:64px;">The <em>journey</em><br>of a billion years</h2>
+    <div class="s3-timeline">
+      <div class="tl-line"></div>
+
+      <div class="tl-node reveal-scroll">
+        <div class="tl-dot active"></div>
+        <div class="tl-chapter">4.6 Billion Years Ago</div>
+        <h3 class="tl-title">Birth of the <em>Solar System</em></h3>
+        <p class="tl-body">A vast cloud of gas and dust collapsed under its own gravity. At the centre, pressure ignited a star — our Sun. Around it, swirling debris slowly clumped together to form planets, moons, and asteroids.</p>
+        <div class="tl-img"><div style="position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,160,0,0.2),transparent 70%);animation:planetSpin 15s linear infinite"></div><span class="tl-img-label">Protoplanetary Disc</span></div>
+      </div>
+
+      <div class="tl-node reveal-scroll delay-1">
+        <div class="tl-dot"></div>
+        <div class="tl-chapter">3.8 Billion Years Ago</div>
+        <h3 class="tl-title"><em>Life</em> stirs in the dark</h3>
+        <p class="tl-body">In the primordial oceans of early Earth, the first self-replicating molecules emerged. Simple, fragile, extraordinary — the beginning of a four-billion-year saga that would produce every living thing that has ever existed.</p>
+      </div>
+
+      <div class="tl-node reveal-scroll delay-2">
+        <div class="tl-dot"></div>
+        <div class="tl-chapter">200,000 Years Ago</div>
+        <h3 class="tl-title">A species that <em>wonders</em></h3>
+        <p class="tl-body">Homo sapiens emerged in Africa, possessed of something unprecedented: the capacity to look up at the night sky and ask why. We are the universe's way of knowing itself — conscious stardust gazing back at the cosmos.</p>
+      </div>
+
+      <div class="tl-node reveal-scroll delay-3" style="margin-bottom:0;">
+        <div class="tl-dot"></div>
+        <div class="tl-chapter">Today</div>
+        <h3 class="tl-title">We reach for the <em>stars</em></h3>
+        <p class="tl-body">We have walked on the Moon. We have sent probes beyond our solar system. We have peered back to the edge of time itself. The journey has only just begun.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 4 — THE COSMOS -->
+<section class="scene" id="scene4">
+  <div class="s4-inner">
+    <div class="chapter-tag reveal-scroll" style="justify-content:center;">Chapter III</div>
+    <h2 class="s4-title reveal-scroll delay-1">The infinite<br><em>cosmos</em></h2>
+    <p class="s4-body reveal-scroll delay-2">Two trillion galaxies. One hundred billion stars in each. And on one small, blue dot orbiting an ordinary star in an unremarkable galaxy — life that knows it exists. The sheer improbability of that is the universe's greatest miracle.</p>
+
+    <div class="solar-system reveal-scroll delay-2">
+      <div class="sun"></div>
+      <div class="orbit orb1"><div class="orbital-body ob1"></div></div>
+      <div class="orbit orb2"><div class="orbital-body ob2"></div></div>
+      <div class="orbit orb3"><div class="orbital-body ob3"></div></div>
+      <div class="orbit orb4"><div class="orbital-body ob4"></div></div>
+    </div>
+
+    <a href="https://www.instagram.com/stargazer_xoo" target="_blank" rel="noopener noreferrer" class="s4-cta reveal-scroll delay-3">
+      Explore More Stories ↗
+    </a>
+  </div>
+</section>
+
+<!-- SCENE 5 — FINALE -->
+<section class="scene" id="scene5">
+  <div class="s5-inner">
+    <div class="chapter-tag reveal-scroll" style="justify-content:center;">Epilogue</div>
+    <h2 class="s5-title reveal-scroll delay-1">"Look up at the stars,<br>not down at your feet"</h2>
+    <div class="s5-line reveal-scroll delay-2"></div>
+    <p class="s5-body reveal-scroll delay-2">Every atom in your body was forged in the heart of a dying star. You are not a stranger to the cosmos — you are the cosmos, experiencing itself. Go out there and make your brief flash of light count.</p>
+    <div class="s5-credit reveal-scroll delay-3">A story by</div>
+    <div class="s5-name reveal-scroll delay-3">Simanta Pratim Das</div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-copy">© 2026 Simanta Pratim Das — All Rights Reserved</div>
+  <a href="https://www.instagram.com/stargazer_xoo?igsh=MTR6eWV4eHF0eGxjYQ==" target="_blank" rel="noopener noreferrer" class="ft-ig">@stargazer_xoo</a>
+</footer>
+
+<script>
+// ── CURSOR
+const cur = document.getElementById('cursor');
+const cring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+});
+(function loop() {
+  rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+  cring.style.left = rx + 'px'; cring.style.top = ry + 'px';
+  requestAnimationFrame(loop);
+})();
+
+// ── STARFIELD
+(function() {
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let stars = [], shootingStars = [];
+
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    stars = [];
+    for (let i = 0; i < 280; i++) {
+      stars.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: Math.random() * 1.5 + 0.2,
+        a: Math.random() * 0.8 + 0.2,
+        sp: 0.004 + Math.random() * 0.012,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.8 ? '#e8c87a' : Math.random() > 0.6 ? '#4d9fff' : '#ffffff'
+      });
+    }
+  }
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    t += 0.016;
+
+    // Stars
+    for (const s of stars) {
+      const alpha = s.a * (0.4 + 0.6 * Math.sin(t * s.sp * 60 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color.replace(')', `,${alpha.toFixed(2)})`).replace('rgb', 'rgba').replace('#ffffff', `rgba(255,255,255,${alpha.toFixed(2)})`);
+      if (s.color === '#ffffff') {
+        ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      } else if (s.color === '#e8c87a') {
+        ctx.fillStyle = `rgba(232,200,122,${alpha.toFixed(2)})`;
+      } else {
+        ctx.fillStyle = `rgba(77,159,255,${alpha.toFixed(2)})`;
+      }
+      ctx.fill();
+    }
+
+    // Shooting stars
+    if (Math.random() < 0.003) {
+      shootingStars.push({
+        x: Math.random() * c.width * 0.7,
+        y: Math.random() * c.height * 0.4,
+        len: 80 + Math.random() * 80,
+        speed: 8 + Math.random() * 6,
+        life: 1
+      });
+    }
+    shootingStars = shootingStars.filter(s => s.life > 0);
+    for (const s of shootingStars) {
+      const grad = ctx.createLinearGradient(s.x, s.y, s.x + s.len, s.y + s.len * 0.3);
+      grad.addColorStop(0, `rgba(232,200,122,0)`);
+      grad.addColorStop(0.5, `rgba(232,200,122,${s.life * 0.6})`);
+      grad.addColorStop(1, `rgba(255,255,255,0)`);
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + s.len, s.y + s.len * 0.3);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      s.x += s.speed;
+      s.y += s.speed * 0.3;
+      s.life -= 0.04;
+    }
+
+    requestAnimationFrame(draw);
+  }
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ── SCROLL PROGRESS
+window.addEventListener('scroll', () => {
+  const total = document.body.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('nav').classList.toggle('solid', window.scrollY > 80);
+}, { passive: true });
+
+// ── REVEAL ON SCROLL
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal-scroll').forEach(el => revObs.observe(el));
+
+// ── FLOATING DUST PARTICLES
+(function() {
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'dust-particle';
+    el.style.cssText = `
+      left:${Math.random() * 100}vw;
+      bottom:-10px;
+      --dx:${(Math.random() - 0.5) * 60}px;
+      animation-duration:${15 + Math.random() * 20}s;
+      animation-delay:${Math.random() * 20}s;
+      opacity:0;
+    `;
+    document.body.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>
